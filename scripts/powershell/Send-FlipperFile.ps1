@@ -51,6 +51,18 @@ function Get-FlipperComPort {
     return $null
 }
 
+# Pre-flight parameter validation
+if ($PSCmdlet.ParameterSetName -eq "File") {
+    if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+        if (Test-Path -LiteralPath $FilePath -PathType Container) {
+            Write-Error "[-] '$FilePath' is a directory. Please specify an individual file path (e.g. -FilePath '.\README.md')."
+        } else {
+            Write-Error "[-] File not found: $FilePath"
+        }
+        exit 1
+    }
+}
+
 if (-not $ComPort) {
     $ComPort = Get-FlipperComPort
     if (-not $ComPort) {
@@ -81,15 +93,6 @@ try {
         Write-Host "[+] Stream transmitted successfully!" -ForegroundColor Green
     }
     elseif ($PSCmdlet.ParameterSetName -eq "File") {
-        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
-            if (Test-Path -LiteralPath $FilePath -PathType Container) {
-                Write-Error "[-] '$FilePath' is a directory. Please specify a file path (e.g. -FilePath 'C:\test.txt')."
-            } else {
-                Write-Error "[-] File not found: $FilePath"
-            }
-            exit 1
-        }
-
         $item = Get-Item -LiteralPath $FilePath
         $fileName = $item.Name
         $fileBytes = [System.IO.File]::ReadAllBytes($item.FullName)
