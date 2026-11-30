@@ -144,13 +144,10 @@ static void uart_rx_callback(
 /* --- Transport Control --- */
 static void bridge_start_transport(BubbsySerialBridgeApp* app) {
     if(app->transport == TransportUsbVcp) {
-        if(!app->cli_vcp) {
-            app->cli_vcp = furi_record_open(RECORD_CLI_VCP);
-            if(app->cli_vcp) {
-                cli_vcp_disable(app->cli_vcp);
-            }
-        }
+        furi_hal_usb_unlock();
+        furi_hal_usb_set_config(&usb_cdc_single, NULL);
         furi_hal_cdc_set_callbacks(0, &cdc_callbacks, app);
+        furi_hal_usb_enable();
         snprintf(app->status_msg, sizeof(app->status_msg), "USB CDC Active");
     } else if(app->transport == TransportGpioUsart) {
         if(!app->serial_handle) {
@@ -171,11 +168,9 @@ static void bridge_start_transport(BubbsySerialBridgeApp* app) {
 static void bridge_stop_transport(BubbsySerialBridgeApp* app) {
     if(app->transport == TransportUsbVcp) {
         furi_hal_cdc_set_callbacks(0, NULL, NULL);
-        if(app->cli_vcp) {
-            cli_vcp_enable(app->cli_vcp);
-            furi_record_close(RECORD_CLI_VCP);
-            app->cli_vcp = NULL;
-        }
+        furi_hal_usb_unlock();
+        furi_hal_usb_set_config(&usb_cdc_single, NULL);
+        furi_hal_usb_reinit();
     } else if(app->transport == TransportGpioUsart) {
         if(app->serial_handle) {
             furi_hal_serial_async_rx_stop(app->serial_handle);
