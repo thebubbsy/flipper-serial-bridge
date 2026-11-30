@@ -1,0 +1,14 @@
+App(
+    appid="bubbsy_serial_bridge",
+    name="[Bubbsy] Serial Exfil & Bridge",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="bubbsy_serial_bridge_app",
+    requires=["gui", "storage", "notification"],
+    stack_size=4 * 1024,
+    order=25,
+    fap_icon="bubbsy_serial_bridge.png",
+    fap_category="USB",
+    fap_author="Bubbsy",
+    fap_version="1.0",
+    fap_description="Serial Data Exfil Sink & Bidirectional Hardware Bridge. Bypasses Mass Storage restrictions by ingesting files/streams over USB CDC or GPIO USART directly to SD card (/ext/bubbsy_exfil), with live speed/buffer stats and BadUSB automation support.",
+)

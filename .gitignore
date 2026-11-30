@@ -1,0 +1,12 @@
+# uFBT and compilation artifacts
+.vscode/
+build/
+*.o
+*.elf
+*.d
+compile_commands.json
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
